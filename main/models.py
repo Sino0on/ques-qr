@@ -19,6 +19,7 @@ class Occasion(models.TextChoices):
     BIRTHDAY  = "birthday", "День рождения"
     ANNIVERS  = "anniversary", "Годовщина"
     NEW_YEAR  = "new_year", "Новый год"
+    YEAR_FAREWELL = "year_farewell", "Прощание с годом"
     OTHER     = "classic", "Классическая"
 
 
