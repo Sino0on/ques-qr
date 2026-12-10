@@ -1,11 +1,12 @@
 <!-- templates/galleries/year_farewell.html — «Прощание с годом» -->
 <!DOCTYPE html>
+{% load static %}
 <html lang="ru">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>{{ gallery.title|default:"Прощание с годом" }}</title>
+  <title>{{ gallery.title|default:"QUES · Memory collection" }}</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link
@@ -246,6 +247,69 @@
       text-shadow: 0 2px 30px rgba(232, 201, 155, .18);
     }
 
+    .brand-logo {
+      width: clamp(150px, 42vw, 240px);
+      height: auto;
+      filter: drop-shadow(0 4px 18px rgba(232, 201, 155, .18));
+    }
+    .collection-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(34px, 9vw, 56px);
+      line-height: 1;
+    }
+
+    /* Табличка с комментариями */
+    .plaque {
+      position: relative;
+      max-width: 640px;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 30px 22px 24px;
+      border-radius: 10px;
+      background:
+        var(--paper-noise),
+        linear-gradient(180deg, rgba(44, 10, 16, .78), rgba(58, 13, 21, .7));
+      border: 1px solid rgba(232, 201, 155, .55);
+      box-shadow: 0 0 0 5px rgba(44, 10, 16, .55), 0 0 0 6px rgba(232, 201, 155, .3), 0 24px 50px rgba(0, 0, 0, .35);
+    }
+    @media (min-width: 640px) { .plaque { padding: 36px 40px 30px; } }
+    .plaque-pin {
+      position: absolute;
+      top: 12px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff1d4, var(--gold-2) 55%, #8a6a3d);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .5);
+    }
+    .plaque-pin.l { left: 12px; }
+    .plaque-pin.r { right: 12px; }
+    .plaque-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(30px, 7vw, 40px);
+      text-align: center;
+      line-height: 1.1;
+    }
+    .plaque textarea.field { min-height: 96px; }
+    .comment-list {
+      max-height: 360px;
+      overflow-y: auto;
+      display: grid;
+      gap: 10px;
+      padding-right: 4px;
+    }
+    .comment {
+      background: rgba(255, 255, 255, .05);
+      border-left: 2px solid var(--gold-2);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+    .comment-text { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 19px; line-height: 1.35; word-wrap: break-word; }
+    .comment-meta { margin-top: 6px; font-size: 12px; color: var(--text-soft); }
+
     .divider {
       display: flex;
       align-items: center;
@@ -334,10 +398,11 @@
       min-height: 52px;
       line-height: 1.2;
     }
+    .memory .cap { position: relative; }
     .memory .num {
       position: absolute;
-      right: 14px;
-      bottom: 10px;
+      right: 2px;
+      bottom: 4px;
       font-family: 'Cormorant Garamond', serif;
       font-style: italic;
       color: rgba(90, 21, 32, .45);
@@ -350,6 +415,61 @@
       .memory .photo { min-height: 180px; }
       .grid5 .cell-A .photo { min-height: 220px; }
     }
+
+    /* Комментарии под фото */
+    .mc { border-top: 1px dashed rgba(90, 21, 32, .25); padding: 8px 2px 12px; color: #4a1520; }
+    .mc-list { display: grid; gap: 6px; margin-bottom: 8px; max-height: 220px; overflow-y: auto; }
+    .mc-list li { font-size: 14px; line-height: 1.35; word-wrap: break-word; }
+    .mc-text { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 17px; font-weight: 500; }
+    .mc-author { font-size: 12px; color: rgba(90, 21, 32, .6); white-space: nowrap; }
+    .mc-form summary {
+      list-style: none;
+      cursor: pointer;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #7a2431;
+      padding: 6px 0 2px;
+    }
+    .mc-form summary::-webkit-details-marker { display: none; }
+    .mc-form form { display: grid; gap: 6px; margin-top: 8px; }
+    .mc-form input, .mc-form textarea {
+      width: 100%;
+      font-size: 14px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(90, 21, 32, .2);
+      background: rgba(255, 255, 255, .7);
+      color: #3a0f17;
+    }
+    .mc-form input:focus, .mc-form textarea:focus { outline: none; border-color: #a0606b; }
+    .mc-form button {
+      justify-self: center;
+      padding: 7px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #7a2431, #5a1520);
+      color: var(--cream);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Контакты в подвале */
+    .brand-logo-sm { width: clamp(110px, 30vw, 150px); }
+    .contacts { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .contacts a {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-size: 15px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 201, 155, .3);
+      background: rgba(44, 10, 16, .35);
+      transition: border-color .2s, background .2s;
+    }
+    .contacts a:hover { border-color: var(--gold); background: rgba(44, 10, 16, .6); }
+    .contacts svg { width: 18px; height: 18px; color: var(--gold); flex: none; }
 
     .actions {
       position: absolute;
@@ -520,13 +640,8 @@
         <path id="waxBlob" fill="url(#waxGrad)" />
         <circle r="38" fill="none" stroke="rgba(120,40,50,.25)" stroke-width="1.4" />
         <circle r="33" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1" />
-        <g fill="none" stroke="#8a2a38" stroke-width="1.6" stroke-linecap="round">
-          <!-- маленькая веточка ели -->
-          <path d="M0,-26 L0,-8" />
-          <path d="M0,-22 L-6,-17 M0,-22 L6,-17 M0,-17 L-8,-11 M0,-17 L8,-11 M0,-12 L-10,-6 M0,-12 L10,-6" />
-        </g>
-        <text x="0" y="20" text-anchor="middle" fill="#7a1f2c"
-          style="font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:22px;letter-spacing:1px">{{ gallery.created_at|date:"Y" }}</text>
+        <text x="0" y="15" text-anchor="middle" fill="#7a1f2c"
+          style="font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:46px">Q</text>
       </svg>
     </div>
     <div class="tap-hint">Нажмите, чтобы открыть</div>
@@ -548,16 +663,14 @@
     </button>
 
     <header class="pt-16 sm:pt-20 px-6 text-center">
-      <p class="reveal serif tracking-[.35em] text-xs sm:text-sm uppercase" style="--d:200; color:var(--gold)">
-        Ques
-      </p>
-      <p class="reveal script text-3xl sm:text-4xl mt-6 gold-text" style="--d:400">Прощай,</p>
-      <div class="reveal hero-year gold-text" style="--d:600">{{ gallery.created_at|date:"Y" }}</div>
-      <div class="reveal divider mt-4" style="--d:850">
+      <img class="reveal brand-logo mx-auto" style="--d:300" src="{% static 'admin/my_imgs/ques-logo.png' %}" alt="QUES">
+      <p class="reveal collection-title gold-text mt-5" style="--d:600">Memory collection</p>
+      <p class="reveal serif tracking-[.3em] text-[11px] sm:text-xs uppercase mt-2" style="--d:700; color:var(--text-soft)">коллекция воспоминаний</p>
+      <div class="reveal divider mt-5" style="--d:850">
         <svg width="70" height="30" viewBox="-130 -60 260 130" fill="none" stroke="currentColor" stroke-width="5"><use href="#orn" /></svg>
       </div>
       <p class="reveal serif italic text-xl sm:text-2xl mt-4 max-w-xl mx-auto" style="--d:1000; color:var(--text)">
-        {% if gallery.title %}{{ gallery.title }}{% else %}Спасибо за каждый тёплый момент этого года{% endif %}
+        {% if gallery.title %}{{ gallery.title }}{% else %}Спасибо за каждый тёплый момент{% endif %}
       </p>
       <p class="reveal text-sm mt-3" style="--d:1150; color:var(--text-soft)">
         Самые светлые воспоминания — бережно сохранены здесь
@@ -598,17 +711,42 @@
                   {% endif %}
                   <button type="submit" class="btn-gold sm:col-span-3">Сохранить воспоминания</button>
                 </div>
-                <p class="text-xs mt-2" style="color:var(--text-soft)">Фото и видео, до {{ max_mb }} МБ на файл.</p>
+                <p class="text-xs mt-2" style="color:var(--text-soft)">{% if type_limits %}В галерею можно добавить {{ type_limits.image }} фото и {{ type_limits.video }} видео. {% endif %}До {{ max_mb }} МБ на файл.</p>
               </div>
             </div>
           </form>
         </div>
       </div>
 
+      <!-- Табличка с комментариями -->
+      <section id="comments" class="reveal plaque mt-10" style="--d:1250">
+        <span class="plaque-pin l"></span><span class="plaque-pin r"></span>
+        <h2 class="plaque-title gold-text">Комментарии</h2>
+        <p class="text-center text-sm mt-1" style="color:var(--text-soft)">Оставьте тёплое сообщение — его увидят все, кто откроет эту страницу</p>
+
+        <form method="post" action="{% url 'comment_add' uuid=gallery.uuid %}" class="mt-5 grid gap-3">
+          {% csrf_token %}
+          <input type="text" name="author" maxlength="60" placeholder="Ваше имя (необязательно)" class="field">
+          <textarea name="text" maxlength="1000" rows="3" required placeholder="Напишите сообщение…" class="field resize-y"></textarea>
+          <button type="submit" class="btn-gold justify-self-center px-8">Отправить</button>
+        </form>
+
+        {% if comments %}
+        <ul class="comment-list mt-6">
+          {% for c in comments %}
+          <li class="comment">
+            <p class="comment-text">{{ c.text|linebreaksbr }}</p>
+            <p class="comment-meta">— {{ c.author|default:"Гость" }} · {{ c.created_at|date:"d.m.Y" }}</p>
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </section>
+
       {% if not media_items %}
       <div class="reveal text-center mt-14 p-10 rounded-2xl glass" style="--d:1300">
         <p class="serif italic text-2xl">Здесь пока пусто</p>
-        <p class="mt-2" style="color:var(--text-soft)">Добавьте первые тёплые моменты уходящего года ✨</p>
+        <p class="mt-2" style="color:var(--text-soft)">Добавьте первые тёплые моменты ✨</p>
       </div>
       {% endif %}
 
@@ -633,19 +771,56 @@
               </video>
               {% endif %}
             </div>
-            <div class="cap">{{ item.caption|default:"" }}</div>
-            <span class="num">№ {{ forloop.counter|stringformat:"02d" }}</span>
+            <div class="cap">
+              {{ item.caption|default:"" }}
+              <span class="num">№ {{ forloop.counter|stringformat:"02d" }}</span>
+            </div>
+
+            <!-- комментарии к этому фото/видео -->
+            <div class="mc" id="m-{{ item.id }}">
+              {% with item_comments=item.comments.all %}
+              {% if item_comments %}
+              <ul class="mc-list">
+                {% for c in item_comments %}
+                <li><span class="mc-text">{{ c.text|linebreaksbr }}</span> <span class="mc-author">— {{ c.author|default:"Гость" }}</span></li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+              <details class="mc-form">
+                <summary>💬 {% if item_comments %}Написать ещё{% else %}Оставить комментарий{% endif %}</summary>
+                <form method="post" action="{% url 'comment_add' uuid=gallery.uuid %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="media_id" value="{{ item.id }}">
+                  <input type="text" name="author" maxlength="60" placeholder="Имя (необязательно)">
+                  <textarea name="text" maxlength="1000" rows="2" required placeholder="Ваше сообщение к этому кадру…"></textarea>
+                  <button type="submit">Отправить</button>
+                </form>
+              </details>
+              {% endwith %}
+            </div>
           </article>
           {% endfor %}
         </div>
       </section>
 
-      {% if media_items %}
       <footer class="reveal text-center mt-20" style="--d:600">
         <div class="divider"><span class="serif italic">✦</span></div>
-        <p class="script text-3xl mt-4 gold-text">До встречи в новом году</p>
+        <img class="brand-logo brand-logo-sm mx-auto mt-6" src="{% static 'admin/my_imgs/ques-logo.png' %}" alt="QUES">
+        <div class="contacts mt-6">
+          <a href="https://instagram.com/ques.kg" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+            <span>@ques.kg</span>
+          </a>
+          <a href="https://wa.me/996507003033" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 1.8 1.7 3.6 3.6 4.4l1.2-1.1 2 .9c-.2 1-1.1 1.7-2.1 1.6C10.9 15 8.4 12.4 8.1 9.7 8 8.7 8.7 7.9 9.7 7.7l.9 2z" fill="currentColor" stroke="none"/></svg>
+            <span>WhatsApp QUES</span>
+          </a>
+          <a href="https://2gis.kg/bishkek/search/%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%A7%D1%83%D0%B9%20132" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            <span>г. Бишкек, проспект Чуй, 132</span>
+          </a>
+        </div>
       </footer>
-      {% endif %}
     </main>
   </div>
 
@@ -804,6 +979,12 @@
       document.body.classList.add('opened');
       opened = true;
       {% endif %}
+
+      // после отправки комментария возвращаемся к нужному фото / табличке
+      if (opened && /^#(m-\d+|comments)$/.test(location.hash)) {
+        const target = document.querySelector(location.hash);
+        if (target) setTimeout(() => target.scrollIntoView({ block: 'center' }), 60);
+      }
 
       /* ---------- Золотая пыль ---------- */
       const dust = document.getElementById('dust');

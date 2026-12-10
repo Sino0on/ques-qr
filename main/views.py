@@ -7,8 +7,14 @@ from django.contrib import messages
 from django.utils import timezone
 from django.conf import settings
 
-from .models import Gallery, MediaItem
-from .forms import MultiUploadForm
+from .models import Gallery, MediaItem, GalleryComment
+from .forms import MultiUploadForm, CommentForm
+
+# Лимиты по типам медиа для отдельных шаблонов (остальные — просто максимум 5 медиа)
+TYPE_LIMITS = {
+    "year_farewell": {"image": 4, "video": 1},
+}
+TYPE_LABELS = {"image": "фото", "video": "видео"}
 
 # уже были:
 def qrcode_image(request, uuid: str):
@@ -71,11 +77,17 @@ def gallery_view(request, uuid: str):
                 return redirect("gallery_view", uuid=str(gallery.uuid))
 
             # будем загружать не больше remaining
-            files = files[:remaining]
+            # (для шаблонов с лимитами по типам отбор делаем ниже, чтобы видео не отрезалось)
+            type_limits = TYPE_LIMITS.get(gallery.template_key)
+            if not type_limits:
+                files = files[:remaining]
 
             created = 0
             errors = 0
-            print(files)
+            type_counts = {
+                "image": gallery.media.filter(kind=MediaItem.MediaKind.IMAGE).count(),
+                "video": gallery.media.filter(kind=MediaItem.MediaKind.VIDEO).count(),
+            }
             # базовый порядок: если указан, используем его, иначе продолжаем от текущего
             base_order = start_order if isinstance(start_order, int) else existing
             for idx, f in enumerate(files):
@@ -92,6 +104,17 @@ def gallery_view(request, uuid: str):
                     messages.warning(request, f"{f.name}: недопустимый тип ({mime}).")
                     errors += 1
                     continue
+                if type_limits:
+                    kind = "image" if mime.startswith("image/") else "video"
+                    if type_counts[kind] >= type_limits[kind]:
+                        messages.warning(
+                            request,
+                            f"{f.name}: в этой галерее можно не больше "
+                            f"{type_limits['image']} фото и {type_limits['video']} видео.",
+                        )
+                        errors += 1
+                        continue
+                    type_counts[kind] += 1
 
                 MediaItem.objects.create(
                     gallery=gallery,
@@ -104,7 +127,7 @@ def gallery_view(request, uuid: str):
 
             if created:
                 messages.success(request, f"Загружено файлов: {created}.")
-                if len(request.FILES.getlist("files")) > remaining:
+                if not type_limits and len(request.FILES.getlist("files")) > remaining:
                     messages.warning(request, "Часть файлов не загружена: достигнут лимит 5 медиа.")
             if errors and not created:
                 messages.error(request, "Ни один файл не был загружен.")
@@ -116,10 +139,12 @@ def gallery_view(request, uuid: str):
 
     context = {
         "gallery": gallery,
-        "media_items": gallery.media.all().order_by("sort_order", "uploaded_at"),
+        "media_items": gallery.media.prefetch_related("comments").order_by("sort_order", "uploaded_at"),
         "form": form,
         "max_mb": max_mb,
         "need_pin": bool(gallery.upload_pin.strip()) if gallery.upload_pin else False,
+        "comments": gallery.comments.filter(media__isnull=True),
+        "type_limits": TYPE_LIMITS.get(gallery.template_key),
     }
     # рендерим шаблон по ключу (default/valentine/…)
     return render(request, f"galleries/{gallery.template_key}.html", context)
@@ -141,3 +166,30 @@ def media_delete(request, uuid: str, item_id: int):
     item.delete()
     messages.success(request, "Медиа удалено.")
     return redirect("gallery_view", uuid=str(gallery.uuid))
+
+
+def comment_add(request, uuid: str):
+    if request.method != "POST":
+        raise Http404()
+
+    gallery = get_object_or_404(Gallery, uuid=uuid)
+    form = CommentForm(request.POST)
+
+    # комментарий может относиться к конкретному фото/видео
+    media = None
+    media_id = request.POST.get("media_id", "").strip()
+    if media_id.isdigit():
+        media = MediaItem.objects.filter(id=int(media_id), gallery=gallery).first()
+    anchor = f"m-{media.id}" if media else "comments"
+
+    if form.is_valid() and form.cleaned_data["text"].strip():
+        GalleryComment.objects.create(
+            gallery=gallery,
+            media=media,
+            author=form.cleaned_data.get("author", "").strip(),
+            text=form.cleaned_data["text"].strip(),
+        )
+        messages.success(request, "Спасибо! Ваше сообщение сохранено.")
+    else:
+        messages.error(request, "Напишите сообщение (до 1000 символов).")
+    return redirect(f"/g/{gallery.uuid}/#{anchor}")

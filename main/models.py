@@ -117,3 +117,25 @@ class VisitLog(models.Model):
 
     def __str__(self):
         return f"Посещение {self.gallery_id} в {self.occurred_at}"
+
+
+class GalleryComment(models.Model):
+    """
+    Тёплые сообщения гостей галереи.
+    """
+    gallery = models.ForeignKey(Gallery, on_delete=models.CASCADE, related_name="comments", verbose_name="Галерея")
+    media = models.ForeignKey(
+        MediaItem, on_delete=models.CASCADE, null=True, blank=True, related_name="comments",
+        verbose_name="Фото/видео", help_text="Пусто — общий комментарий к галерее",
+    )
+    author = models.CharField(max_length=60, blank=True, verbose_name="Имя")
+    text = models.TextField(max_length=1000, verbose_name="Сообщение")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Создано")
+
+    class Meta:
+        ordering = ["created_at"]
+        verbose_name = "Комментарий"
+        verbose_name_plural = "Комментарии"
+
+    def __str__(self):
+        return f"{self.author or 'Гость'}: {self.text[:40]}"

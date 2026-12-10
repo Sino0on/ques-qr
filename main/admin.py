@@ -11,7 +11,7 @@ from django import forms
 
 from django.utils.safestring import mark_safe
 
-from .models import Gallery, MediaItem, VisitLog
+from .models import Gallery, MediaItem, VisitLog, GalleryComment
 
 
 class MediaItemInline(admin.TabularInline):
@@ -31,6 +31,13 @@ class MediaItemInline(admin.TabularInline):
         if (obj.mime_type or "").startswith("video/"):
             return mark_safe("🎬 Video")
         return "—"
+
+
+class GalleryCommentInline(admin.TabularInline):
+    model = GalleryComment
+    extra = 0
+    fields = ("media", "author", "text", "created_at")
+    readonly_fields = ("created_at",)
 
 
 # (Удалено) Генерация отдельных QRTag — больше не требуется
@@ -53,7 +60,7 @@ class GalleryAdmin(admin.ModelAdmin):
     list_filter = ("is_active", "created_at", "updated_at")
     search_fields = ("uuid", "title", "template_key")
     readonly_fields = ("uuid", "first_opened_at", "created_at", "updated_at", "public_path_help", "qr_preview_big", "qr_download_help")
-    inlines = (MediaItemInline,)
+    inlines = (MediaItemInline, GalleryCommentInline)
 
     # Экшены для QR не нужны, QR генерируется по uuid галереи
 
@@ -163,3 +170,14 @@ class VisitLogAdmin(admin.ModelAdmin):
         if not obj.user_agent:
             return "-"
         return (obj.user_agent[:80] + "…") if len(obj.user_agent) > 80 else obj.user_agent
+
+
+@admin.register(GalleryComment)
+class GalleryCommentAdmin(admin.ModelAdmin):
+    list_display = ("gallery", "media", "author", "short_text", "created_at")
+    list_filter = ("created_at",)
+    search_fields = ("author", "text", "gallery__uuid", "gallery__title")
+
+    @admin.display(description="Сообщение")
+    def short_text(self, obj: GalleryComment):
+        return (obj.text[:80] + "…") if len(obj.text) > 80 else obj.text
