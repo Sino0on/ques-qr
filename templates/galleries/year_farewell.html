@@ -726,7 +726,6 @@
 
         <form method="post" action="{% url 'comment_add' uuid=gallery.uuid %}" class="mt-5 grid gap-3">
           {% csrf_token %}
-          <input type="text" name="author" maxlength="60" placeholder="Ваше имя (необязательно)" class="field">
           <textarea name="text" maxlength="1000" rows="3" required placeholder="Напишите сообщение…" class="field resize-y"></textarea>
           <button type="submit" class="btn-gold justify-self-center px-8">Отправить</button>
         </form>
@@ -736,7 +735,7 @@
           {% for c in comments %}
           <li class="comment">
             <p class="comment-text">{{ c.text|linebreaksbr }}</p>
-            <p class="comment-meta">— {{ c.author|default:"Гость" }} · {{ c.created_at|date:"d.m.Y" }}</p>
+            <p class="comment-meta">{% if c.author %}— {{ c.author }} · {% endif %}{{ c.created_at|date:"d.m.Y" }}</p>
           </li>
           {% endfor %}
         </ul>
@@ -782,7 +781,7 @@
               {% if item_comments %}
               <ul class="mc-list">
                 {% for c in item_comments %}
-                <li><span class="mc-text">{{ c.text|linebreaksbr }}</span> <span class="mc-author">— {{ c.author|default:"Гость" }}</span></li>
+                <li><span class="mc-text">{{ c.text|linebreaksbr }}</span>{% if c.author %} <span class="mc-author">— {{ c.author }}</span>{% endif %}</li>
                 {% endfor %}
               </ul>
               {% endif %}
@@ -791,7 +790,6 @@
                 <form method="post" action="{% url 'comment_add' uuid=gallery.uuid %}">
                   {% csrf_token %}
                   <input type="hidden" name="media_id" value="{{ item.id }}">
-                  <input type="text" name="author" maxlength="60" placeholder="Имя (необязательно)">
                   <textarea name="text" maxlength="1000" rows="2" required placeholder="Ваше сообщение к этому кадру…"></textarea>
                   <button type="submit">Отправить</button>
                 </form>
